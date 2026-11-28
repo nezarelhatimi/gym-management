@@ -1,0 +1,452 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head>
+    <meta charset="UTF-8">
+    <title>Dashboard — GymApp</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --sidebar:       #0d1117;
+            --sidebar-hover: #161b22;
+            --accent:        #a3e635;
+            --accent-dark:   #84cc16;
+            --bg:            #f1f5f9;
+            --surface:       #ffffff;
+            --text:          #0f172a;
+            --muted:         #64748b;
+            --border:        #e2e8f0;
+            --font-display:  'Space Grotesk', sans-serif;
+            --font-body:     'Inter', sans-serif;
+        }
+
+        *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+        body {
+            background: var(--bg);
+            font-family: var(--font-body);
+            color: var(--text);
+        }
+
+        /* ── Sidebar ── */
+        .sidebar {
+            width: 240px;
+            min-height: 100vh;
+            background: var(--sidebar);
+            display: flex;
+            flex-direction: column;
+            position: fixed;
+            top: 0; left: 0;
+        }
+
+        .sidebar-brand {
+            padding: 22px 20px 18px;
+            border-bottom: 1px solid #1e2733;
+        }
+        .sidebar-brand a {
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+            text-decoration: none;
+        }
+        .logo-icon {
+            width: 32px; height: 32px;
+            background: var(--accent);
+            border-radius: 8px;
+            display: flex; align-items: center; justify-content: center;
+            font-size: 16px;
+        }
+        .logo-text {
+            font-family: var(--font-display);
+            font-size: 16px;
+            font-weight: 700;
+            color: #fff;
+            letter-spacing: -0.3px;
+        }
+
+        .sidebar-nav {
+            flex: 1;
+            padding: 10px 0;
+            overflow-y: auto;
+        }
+
+        .nav-label {
+            font-size: 10px;
+            font-weight: 600;
+            letter-spacing: 0.08em;
+            color: #374151;
+            padding: 18px 20px 5px;
+            text-transform: uppercase;
+        }
+
+        .sidebar-nav a {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 9px 20px;
+            color: #94a3b8;
+            text-decoration: none;
+            font-size: 13.5px;
+            font-weight: 500;
+            border-left: 2px solid transparent;
+            transition: background 0.12s, color 0.12s, border-color 0.12s;
+        }
+        .sidebar-nav a:hover {
+            background: var(--sidebar-hover);
+            color: #e2e8f0;
+            border-left-color: #334155;
+        }
+        .sidebar-nav a.active {
+            background: rgba(163,230,53,0.08);
+            color: var(--accent);
+            border-left-color: var(--accent);
+        }
+        .nav-icon { font-size: 14px; width: 18px; text-align: center; flex-shrink: 0; }
+
+        .sidebar-footer {
+            padding: 16px 20px;
+            border-top: 1px solid #1e2733;
+        }
+        .user-row {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 12px;
+        }
+        .avatar {
+            width: 32px; height: 32px;
+            border-radius: 50%;
+            background: #1e2733;
+            display: flex; align-items: center; justify-content: center;
+            font-size: 13px;
+            font-weight: 700;
+            color: var(--accent);
+            font-family: var(--font-display);
+            flex-shrink: 0;
+        }
+        .user-name {
+            font-size: 13px;
+            font-weight: 600;
+            color: #e2e8f0;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+        .btn-logout {
+            width: 100%;
+            padding: 7px 12px;
+            border: 1px solid #2d3748;
+            background: transparent;
+            color: #64748b;
+            border-radius: 6px;
+            font-size: 12px;
+            font-weight: 500;
+            cursor: pointer;
+            font-family: var(--font-body);
+            transition: all 0.12s;
+        }
+        .btn-logout:hover {
+            border-color: #ef4444;
+            color: #ef4444;
+            background: rgba(239,68,68,0.06);
+        }
+
+        /* ── Main ── */
+        .main {
+            margin-left: 240px;
+            padding: 36px 32px;
+            min-height: 100vh;
+        }
+
+        .page-header { margin-bottom: 28px; }
+        .page-header h1 {
+            font-family: var(--font-display);
+            font-size: 22px;
+            font-weight: 700;
+            color: var(--text);
+            letter-spacing: -0.4px;
+            margin-bottom: 3px;
+        }
+        .page-header p {
+            font-size: 13px;
+            color: var(--muted);
+        }
+
+        /* ── Stat cards ── */
+        .stat-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 16px;
+            margin-bottom: 24px;
+        }
+        .stat-card {
+            background: var(--surface);
+            border-radius: 10px;
+            padding: 20px;
+            border: 1px solid var(--border);
+            position: relative;
+            overflow: hidden;
+        }
+        .stat-card::before {
+            content: '';
+            position: absolute;
+            top: 0; left: 0;
+            width: 3px; height: 100%;
+        }
+        .stat-card.c-blue::before   { background: #3b82f6; }
+        .stat-card.c-lime::before   { background: var(--accent); }
+        .stat-card.c-green::before  { background: #22c55e; }
+        .stat-card.c-purple::before { background: #a855f7; }
+
+        .stat-icon {
+            position: absolute;
+            top: 16px; right: 16px;
+            font-size: 20px;
+            opacity: 0.4;
+        }
+        .stat-label {
+            font-size: 11px;
+            font-weight: 600;
+            color: var(--muted);
+            text-transform: uppercase;
+            letter-spacing: 0.06em;
+            margin-bottom: 10px;
+        }
+        .stat-value {
+            font-family: var(--font-display);
+            font-size: 30px;
+            font-weight: 700;
+            color: var(--text);
+            line-height: 1;
+            margin-bottom: 8px;
+        }
+        .stat-sub { font-size: 12px; color: var(--muted); }
+
+        .badge-active {
+            display: inline-block;
+            padding: 2px 8px;
+            border-radius: 20px;
+            font-size: 11px;
+            font-weight: 600;
+            background: rgba(163,230,53,0.12);
+            color: #4d7c0f;
+        }
+        .badge-soon {
+            display: inline-block;
+            padding: 2px 8px;
+            border-radius: 20px;
+            font-size: 11px;
+            font-weight: 600;
+            background: #f1f5f9;
+            color: var(--muted);
+        }
+
+        /* ── Bottom grid ── */
+        .bottom-grid {
+            display: grid;
+            grid-template-columns: 2fr 1fr;
+            gap: 20px;
+        }
+
+        .panel {
+            background: var(--surface);
+            border-radius: 10px;
+            border: 1px solid var(--border);
+            overflow: hidden;
+        }
+        .panel-header {
+            padding: 14px 20px;
+            border-bottom: 1px solid var(--border);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        .panel-title {
+            font-family: var(--font-display);
+            font-size: 14px;
+            font-weight: 600;
+            color: var(--text);
+        }
+        .panel-body { padding: 20px; }
+
+        .empty-state {
+            text-align: center;
+            padding: 36px 16px;
+            color: var(--muted);
+            font-size: 13px;
+        }
+        .empty-state .icon { font-size: 28px; margin-bottom: 8px; }
+        .empty-state p { margin: 0; }
+
+        /* ── Action list ── */
+        .action-list {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+        .action-item {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 12px 14px;
+            border-radius: 8px;
+            border: 1px solid var(--border);
+            text-decoration: none;
+            color: var(--text);
+            font-size: 13px;
+            font-weight: 500;
+            transition: border-color 0.12s, background 0.12s;
+        }
+        .action-item:hover {
+            border-color: var(--accent);
+            background: rgba(163,230,53,0.04);
+            color: var(--text);
+        }
+        .action-arrow {
+            color: var(--muted);
+            font-size: 16px;
+            transition: transform 0.12s;
+        }
+        .action-item:hover .action-arrow {
+            transform: translateX(3px);
+            color: var(--accent-dark);
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Sidebar -->
+    <aside class="sidebar">
+        <div class="sidebar-brand">
+            <a th:href="@{/dashboard}" href="/dashboard">
+                <div class="logo-icon">💪</div>
+                <span class="logo-text">GymApp</span>
+            </a>
+        </div>
+
+        <nav class="sidebar-nav">
+            <a th:href="@{/dashboard}" href="/dashboard" class="active">
+                <span class="nav-icon">⊞</span> Dashboard
+            </a>
+
+            <div class="nav-label">Abonnements</div>
+            <a th:href="@{/subscriptions/plans}" href="/subscriptions/plans">
+                <span class="nav-icon">◈</span> Formules
+            </a>
+            <a th:href="@{/subscriptions/my}" href="/subscriptions/my">
+                <span class="nav-icon">◉</span> Mes abonnements
+            </a>
+
+            <div class="nav-label">Séances</div>
+            <a href="#">
+                <span class="nav-icon">◷</span> Planning
+            </a>
+            <a href="#">
+                <span class="nav-icon">◎</span> Mes réservations
+            </a>
+
+            <div class="nav-label" sec:authorize="hasAnyRole('MANAGER','RECEPTIONIST')">Administration</div>
+            <a sec:authorize="hasRole('MANAGER')" href="#">
+                <span class="nav-icon">⚙</span> Manager
+            </a>
+            <a sec:authorize="hasRole('RECEPTIONIST')" href="#">
+                <span class="nav-icon">◫</span> Réceptionniste
+            </a>
+        </nav>
+
+        <div class="sidebar-footer">
+            <div class="user-row">
+                <div class="avatar">N</div>
+                <span class="user-name" sec:authentication="name">Utilisateur</span>
+            </div>
+            <form th:action="@{/logout}" action="/logout" method="post">
+                <button class="btn-logout" type="submit">Se déconnecter</button>
+            </form>
+        </div>
+    </aside>
+
+    <!-- Main -->
+    <main class="main">
+
+        <div class="page-header">
+            <h1>Bonjour 👋</h1>
+            <p>Voici un aperçu de votre activité.</p>
+        </div>
+
+        <!-- Stats -->
+        <div class="stat-grid">
+            <div class="stat-card c-blue">
+                <span class="stat-icon">💳</span>
+                <div class="stat-label">Abonnements actifs</div>
+                <div class="stat-value">1</div>
+                <div class="stat-sub"><span class="badge-active">Actif</span></div>
+            </div>
+            <div class="stat-card c-lime">
+                <span class="stat-icon">📅</span>
+                <div class="stat-label">Séances cette semaine</div>
+                <div class="stat-value">0</div>
+                <div class="stat-sub">Aucune réservation</div>
+            </div>
+            <div class="stat-card c-green">
+                <span class="stat-icon">✓</span>
+                <div class="stat-label">Présences ce mois</div>
+                <div class="stat-value">0</div>
+                <div class="stat-sub">Depuis le 1er du mois</div>
+            </div>
+            <div class="stat-card c-purple">
+                <span class="stat-icon">◈</span>
+                <div class="stat-label">Formules disponibles</div>
+                <div class="stat-value">3</div>
+                <div class="stat-sub">Voir les formules →</div>
+            </div>
+        </div>
+
+        <!-- Bottom panels -->
+        <div class="bottom-grid">
+
+            <div class="panel">
+                <div class="panel-header">
+                    <span class="panel-title">Séances à venir</span>
+                    <span class="badge-soon">Bientôt disponible</span>
+                </div>
+                <div class="panel-body">
+                    <div class="empty-state">
+                        <div class="icon">📅</div>
+                        <p>Les réservations de séances seront disponibles prochainement.</p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="panel">
+                <div class="panel-header">
+                    <span class="panel-title">Actions rapides</span>
+                </div>
+                <div class="panel-body">
+                    <div class="action-list">
+                        <a th:href="@{/subscriptions/plans}" href="/subscriptions/plans" class="action-item">
+                            <span>Souscrire un abonnement</span>
+                            <span class="action-arrow">›</span>
+                        </a>
+                        <a th:href="@{/subscriptions/my}" href="/subscriptions/my" class="action-item">
+                            <span>Mes abonnements</span>
+                            <span class="action-arrow">›</span>
+                        </a>
+                        <a href="#" class="action-item">
+                            <span>Réserver une séance</span>
+                            <span class="action-arrow">›</span>
+                        </a>
+                        <a href="#" class="action-item">
+                            <span>Mes présences</span>
+                            <span class="action-arrow">›</span>
+                        </a>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+    </main>
+
+</body>
+</html>

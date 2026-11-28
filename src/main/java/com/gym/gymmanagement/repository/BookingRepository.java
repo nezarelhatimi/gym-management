@@ -1,0 +1,11 @@
+package com.gym.gymmanagement.repository;
+
+import com.gym.gymmanagement.model.Booking;
+import org.springframework.data.jpa.repository.JpaRepository;
+import java.util.List;
+
+public interface BookingRepository extends JpaRepository<Booking, Long> {
+    List<Booking> findByUserId(Long userId);
+    List<Booking> findBySessionId(Long sessionId);
+    boolean existsByUserIdAndSessionId(Long userId, Long sessionId);
+}
