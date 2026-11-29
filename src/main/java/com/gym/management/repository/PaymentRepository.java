@@ -14,6 +14,8 @@ public interface PaymentRepository extends JpaRepository<Payment, Long> {
 
     List<Payment> findByPaymentDateBetweenOrderByPaymentDateDesc(LocalDateTime from, LocalDateTime to);
 
+    List<Payment> findBySubscriptionIdOrderByPaymentDateDesc(Long subscriptionId);
+
     List<Payment> findByStatusOrderByPaymentDateDesc(PaymentStatus status);
 
     long countByStatus(PaymentStatus status);

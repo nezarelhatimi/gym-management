@@ -20,7 +20,7 @@
         </thead>
         <tbody>
             <tr th:each="sub : ${subscriptions}">
-                <td th:text="${sub.plan.name}"></td>
+                <td th:text="${sub.planName}"></td>
                 <td th:text="${sub.startDate}"></td>
                 <td th:text="${sub.endDate}"></td>
                 <td th:text="${sub.status}"></td>

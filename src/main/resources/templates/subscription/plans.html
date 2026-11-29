@@ -14,8 +14,13 @@
                 <div class="card-body">
                     <h5 class="card-title" th:text="${plan.name}"></h5>
                     <p class="card-text" th:text="${plan.description}"></p>
-                    <p><strong th:text="${plan.price} + ' MAD'"></strong> — <span th:text="${plan.durationDays} + ' jours'"></span></p>
+                    <p><strong th:text="${plan.price} + ' MAD'"></strong> — <span th:text="${plan.durationMonths} + ' mois'"></span></p>
                     <form th:action="@{/subscriptions/subscribe/{id}(id=${plan.id})}" method="post">
+                        <select name="method" class="form-select form-select-sm mb-2">
+                            <option value="CASH">Espèces</option>
+                            <option value="CARD">Carte</option>
+                            <option value="BANK_TRANSFER">Virement</option>
+                        </select>
                         <button class="btn btn-primary btn-sm">Souscrire</button>
                     </form>
                 </div>

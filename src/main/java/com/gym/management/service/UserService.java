@@ -39,6 +39,11 @@ public class UserService {
     }
 
     @Transactional(readOnly = true)
+    public boolean existsByEmail(String email) {
+        return userRepository.existsByEmail(email);
+    }
+
+    @Transactional(readOnly = true)
     public List<AdminDtos.UserResponse> list(Role role) {
         List<User> users = role != null
                 ? userRepository.findByRolesContaining(role)
