@@ -3,6 +3,7 @@ package com.gym.management.controller;
 import com.gym.management.dto.ReportDtos;
 import com.gym.management.dto.StaffDtos;
 import com.gym.management.service.WorkAttendanceService;
+import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
 import org.springframework.format.annotation.DateTimeFormat;
 import org.springframework.http.HttpStatus;
@@ -13,6 +14,7 @@ import java.util.List;
 
 @RestController
 @RequestMapping("/api/staff")
+@Tag(name = "Personnel", description = "Pointage et rapports des heures de travail du personnel")
 public class StaffController {
 
     private final WorkAttendanceService workAttendanceService;

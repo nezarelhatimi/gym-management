@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head th:replace="~{fragments/layout :: head('Mes présences — GymFlow')}"></head>
+<body>
+<div class="app">
+    <aside th:replace="~{fragments/layout :: sidebar('checkins')}"></aside>
+
+    <main class="content">
+        <header class="topbar">
+            <div>
+                <h1>Mes présences</h1>
+                <p>Enregistrez vos entrées et sorties et consultez votre historique.</p>
+            </div>
+            <div class="topbar-actions">
+                <form th:action="@{/member/checkins/entry}" method="post">
+                    <button class="btn primary">Check-in</button>
+                </form>
+                <form th:action="@{/member/checkins/exit}" method="post">
+                    <button class="btn ghost">Check-out</button>
+                </form>
+            </div>
+        </header>
+
+        <div th:replace="~{fragments/layout :: messages}"></div>
+
+        <div class="view">
+            <section class="card">
+                <div class="card-head">
+                    <h2>Historique des présences</h2>
+                    <span class="hint" th:text="${#lists.size(checkIns)} + ' entrée(s)'">0 entrée(s)</span>
+                </div>
+                <div class="table-wrap" th:if="${!#lists.isEmpty(checkIns)}">
+                    <table>
+                        <thead>
+                        <tr><th>ID</th><th>Entrée</th><th>Sortie</th><th>Durée</th><th>Type</th><th>Statut</th></tr>
+                        </thead>
+                        <tbody>
+                        <tr th:each="entry : ${checkIns}">
+                            <td th:text="${entry.id}">1</td>
+                            <td th:text="${#temporals.format(entry.checkInTime, 'dd/MM/yyyy HH:mm')}">Entrée</td>
+                            <td th:text="${entry.checkOutTime != null ? #temporals.format(entry.checkOutTime, 'dd/MM/yyyy HH:mm') : '—'}">Sortie</td>
+                            <td th:text="${entry.durationMinutes} + ' min'">0 min</td>
+                            <td th:text="${entry.type}">Type</td>
+                            <td th:insert="~{fragments/layout :: badge(${entry.inside ? 'PRESENT' : 'COMPLETED'})}"></td>
+                        </tr>
+                        </tbody>
+                    </table>
+                </div>
+                <div th:if="${#lists.isEmpty(checkIns)}" class="empty">Aucune présence enregistrée</div>
+            </section>
+        </div>
+    </main>
+</div>
+</body>
+</html>

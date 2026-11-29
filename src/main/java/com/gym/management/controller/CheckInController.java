@@ -9,6 +9,7 @@ import com.gym.management.model.enums.Role;
 import com.gym.management.repository.UserRepository;
 import com.gym.management.service.CheckInService;
 
+import io.swagger.v3.oas.annotations.tags.Tag;
 import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.*;
 
@@ -17,6 +18,7 @@ import java.util.List;
 
 @RestController
 @RequestMapping("/api/member/check-ins")
+@Tag(name = "Check-in membre", description = "Entrées et sorties du membre connecté")
 public class CheckInController {
 
     private final CheckInService checkInService;

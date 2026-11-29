@@ -2,6 +2,7 @@ package com.gym.management.controller;
 
 import com.gym.management.dto.ReportDtos;
 import com.gym.management.service.ReportService;
+import io.swagger.v3.oas.annotations.tags.Tag;
 import org.springframework.format.annotation.DateTimeFormat;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
@@ -12,6 +13,7 @@ import java.time.LocalDateTime;
 
 @RestController
 @RequestMapping("/api/reports")
+@Tag(name = "Rapports", description = "Rapports des paiements, abonnements et heures du personnel")
 public class ReportController {
 
     private final ReportService reportService;

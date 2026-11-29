@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head th:replace="~{fragments/layout :: head('Rapports — GymFlow')}"></head>
+<body>
+<div class="app">
+    <aside th:replace="~{fragments/layout :: sidebar('reports')}"></aside>
+
+    <main class="content">
+        <header class="topbar">
+            <div>
+                <h1>Rapports</h1>
+                <p>Paiements, abonnements et heures du personnel.</p>
+            </div>
+            <div class="topbar-actions">
+                <a class="btn ghost" th:href="@{/reports}">Actualiser</a>
+            </div>
+        </header>
+
+        <div th:replace="~{fragments/layout :: messages}"></div>
+
+        <div class="view">
+            <section class="card">
+                <div class="card-head">
+                    <h2>Période des rapports</h2>
+                    <span class="hint">Laissez vide pour la période par défaut</span>
+                </div>
+                <form th:action="@{/reports}" method="get" class="form inline">
+                    <label>Du
+                        <input type="datetime-local" name="from"
+                               th:value="${from != null ? #temporals.format(from, 'yyyy-MM-dd''T''HH:mm') : ''}">
+                    </label>
+                    <label>Au
+                        <input type="datetime-local" name="to"
+                               th:value="${to != null ? #temporals.format(to, 'yyyy-MM-dd''T''HH:mm') : ''}">
+                    </label>
+                    <button class="btn primary" type="submit">Générer les rapports</button>
+                </form>
+            </section>
+
+            <section class="card">
+                <div class="card-head"><h2>Rapport des paiements</h2></div>
+                <div class="summary-grid">
+                    <div class="metric">
+                        <div class="label">Total encaissé</div>
+                        <div class="value" th:text="${#numbers.formatDecimal(paymentReport.totalPaid, 1, 2)} + ' MAD'">0 MAD</div>
+                    </div>
+                    <div class="metric">
+                        <div class="label">Paiements réussis</div>
+                        <div class="value" th:text="${paymentReport.paidCount}">0</div>
+                    </div>
+                    <div class="metric">
+                        <div class="label">Période</div>
+                        <div class="value" style="font-size:13px;"
+                             th:text="${#temporals.format(paymentReport.from, 'dd/MM/yyyy HH:mm') + ' → ' + #temporals.format(paymentReport.to, 'dd/MM/yyyy HH:mm')}">Période</div>
+                    </div>
+                </div>
+                <div class="split">
+                    <div>
+                        <h3>Par moyen de paiement</h3>
+                        <div th:if="${paymentReport.byMethod.isEmpty()}" class="empty">Aucune donnée</div>
+                        <div th:each="entry : ${paymentReport.byMethod}" class="kv">
+                            <span th:text="${entry.key}">Moyen</span>
+                            <strong th:text="${#numbers.formatDecimal(entry.value, 1, 2)} + ' MAD'">0 MAD</strong>
+                        </div>
+                    </div>
+                    <div>
+                        <h3>Par statut</h3>
+                        <div th:if="${paymentReport.byStatus.isEmpty()}" class="empty">Aucune donnée</div>
+                        <div th:each="entry : ${paymentReport.byStatus}" class="kv">
+                            <span th:text="${entry.key}">Statut</span>
+                            <strong th:text="${entry.value}">0</strong>
+                        </div>
+                    </div>
+                </div>
+                <div class="table-wrap" th:if="${!#lists.isEmpty(paymentReport.payments)}">
+                    <table>
+                        <thead>
+                        <tr><th>ID</th><th>Membre</th><th>Formule</th><th>Montant</th><th>Moyen</th><th>Statut</th><th>Date</th><th>Référence</th></tr>
+                        </thead>
+                        <tbody>
+                        <tr th:each="payment : ${paymentReport.payments}">
+                            <td th:text="${payment.id}">1</td>
+                            <td th:text="${payment.member}">Membre</td>
+                            <td th:text="${payment.plan}">Formule</td>
+                            <td><strong th:text="${#numbers.formatDecimal(payment.amount, 1, 2)} + ' MAD'">0 MAD</strong></td>
+                            <td th:text="${payment.method}">Moyen</td>
+                            <td th:insert="~{fragments/layout :: badge(${payment.status})}"></td>
+                            <td th:text="${#temporals.format(payment.paymentDate, 'dd/MM/yyyy HH:mm')}">Date</td>
+                            <td th:text="${payment.reference} ?: '—'">—</td>
+                        </tr>
+                        </tbody>
+                    </table>
+                </div>
+                <div th:if="${#lists.isEmpty(paymentReport.payments)}" class="empty">Aucun paiement sur la période</div>
+            </section>
+
+            <section class="card">
+                <div class="card-head"><h2>Rapport des abonnements</h2></div>
+                <div class="summary-grid">
+                    <div class="metric"><div class="label">Abonnements</div><div class="value" th:text="${subscriptionReport.total}">0</div></div>
+                    <div class="metric"><div class="label">Actifs</div><div class="value" th:text="${subscriptionReport.active}">0</div></div>
+                    <div class="metric"><div class="label">En attente</div><div class="value" th:text="${subscriptionReport.pending}">0</div></div>
+                    <div class="metric"><div class="label">Expirés</div><div class="value" th:text="${subscriptionReport.expired}">0</div></div>
+                    <div class="metric"><div class="label">Annulés</div><div class="value" th:text="${subscriptionReport.cancelled}">0</div></div>
+                    <div class="metric"><div class="label">Revenus</div><div class="value" th:text="${#numbers.formatDecimal(subscriptionReport.revenue, 1, 2)} + ' MAD'">0 MAD</div></div>
+                </div>
+                <div class="table-wrap" th:if="${!#lists.isEmpty(subscriptionReport.recent)}">
+                    <table>
+                        <thead>
+                        <tr><th>ID</th><th>Membre</th><th>Formule</th><th>Début</th><th>Fin</th><th>Statut</th><th>Payé</th></tr>
+                        </thead>
+                        <tbody>
+                        <tr th:each="sub : ${subscriptionReport.recent}">
+                            <td th:text="${sub.id}">1</td>
+                            <td th:text="${sub.member}">Membre</td>
+                            <td th:text="${sub.plan}">Formule</td>
+                            <td th:text="${#temporals.format(sub.startDate, 'dd/MM/yyyy')}">Début</td>
+                            <td th:text="${#temporals.format(sub.endDate, 'dd/MM/yyyy')}">Fin</td>
+                            <td th:insert="~{fragments/layout :: badge(${sub.status})}"></td>
+                            <td th:text="${#numbers.formatDecimal(sub.totalPaid, 1, 2)} + ' MAD'">0 MAD</td>
+                        </tr>
+                        </tbody>
+                    </table>
+                </div>
+                <div th:if="${#lists.isEmpty(subscriptionReport.recent)}" class="empty">Aucun abonnement</div>
+            </section>
+
+            <section class="card">
+                <div class="card-head"><h2>Heures du personnel</h2></div>
+                <div class="summary-grid">
+                    <div class="metric"><div class="label">Heures totales</div><div class="value" th:text="${staffReport.totalHours} + ' h'">0 h</div></div>
+                    <div class="metric"><div class="label">Shifts</div><div class="value" th:text="${staffReport.totalShifts}">0</div></div>
+                    <div class="metric">
+                        <div class="label">Période</div>
+                        <div class="value" style="font-size:13px;"
+                             th:text="${#temporals.format(staffReport.from, 'dd/MM/yyyy HH:mm') + ' → ' + #temporals.format(staffReport.to, 'dd/MM/yyyy HH:mm')}">Période</div>
+                    </div>
+                </div>
+                <div class="table-wrap" th:if="${!#lists.isEmpty(staffReport.rows)}">
+                    <table>
+                        <thead><tr><th>Coach</th><th>Heures</th><th>Shifts</th></tr></thead>
+                        <tbody>
+                        <tr th:each="row : ${staffReport.rows}">
+                            <td><strong th:text="${row.coachName}">Coach</strong></td>
+                            <td th:text="${row.totalHours} + ' h'">0 h</td>
+                            <td th:text="${row.shifts}">0</td>
+                        </tr>
+                        </tbody>
+                    </table>
+                </div>
+                <div th:if="${#lists.isEmpty(staffReport.rows)}" class="empty">Aucune heure enregistrée sur la période</div>
+            </section>
+        </div>
+    </main>
+</div>
+</body>
+</html>

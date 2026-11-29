@@ -4,6 +4,7 @@ package com.gym.management.controller;
 import com.gym.management.model.Attendance;
 import com.gym.management.model.enums.AttendanceStatus;
 import com.gym.management.service.AttendanceService;
+import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.NotNull;
 import org.springframework.http.HttpStatus;
@@ -11,6 +12,7 @@ import org.springframework.web.bind.annotation.*;
 
 @RestController
 @RequestMapping("/api/coach/attendances")
+@Tag(name = "Présences coach", description = "Pointage des coachs et suivi de leurs séances")
 public class AttendanceController {
 
     private final AttendanceService attendanceService;

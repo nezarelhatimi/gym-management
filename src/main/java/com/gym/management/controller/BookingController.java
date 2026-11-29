@@ -11,6 +11,7 @@ import com.gym.management.repository.BookingRepository;
 import com.gym.management.repository.UserRepository;
 import com.gym.management.service.BookingService;
 
+import io.swagger.v3.oas.annotations.tags.Tag;
 import org.springframework.web.bind.annotation.*;
 
 import java.security.Principal;
@@ -18,6 +19,7 @@ import java.util.List;
 
 @RestController
 @RequestMapping("/api/member/bookings")
+@Tag(name = "Réservations membre", description = "Réservation et annulation des séances par le membre connecté")
 public class BookingController {
 
     private final BookingService bookingService;

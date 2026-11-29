@@ -1,32 +1,67 @@
 <!DOCTYPE html>
-<html xmlns:th="http://www.thymeleaf.org">
-<head>
-    <meta charset="UTF-8">
-    <title>Paiements</title>
-    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css">
-</head>
+<html xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head th:replace="~{fragments/layout :: head('Paiements — GymFlow')}"></head>
 <body>
-<div class="container mt-4">
-    <h4>Paiements</h4>
-    <table class="table table-bordered mt-3">
-        <thead>
-            <tr>
-                <th>Montant</th>
-                <th>Méthode</th>
-                <th>Statut</th>
-                <th>Date</th>
-            </tr>
-        </thead>
-        <tbody>
-            <tr th:each="p : ${payments}">
-                <td th:text="${p.amount} + ' MAD'"></td>
-                <td th:text="${p.method}"></td>
-                <td th:text="${p.status}"></td>
-                <td th:text="${p.paymentDate}"></td>
-            </tr>
-        </tbody>
-    </table>
-    <a href="/dashboard" class="btn btn-secondary">Retour</a>
+<div class="app">
+    <aside th:replace="~{fragments/layout :: sidebar('my-subscriptions')}"></aside>
+
+    <main class="content">
+        <header class="topbar">
+            <div>
+                <h1>Paiements</h1>
+                <p th:if="${subscription != null}"
+                   th:text="'Abonnement #' + ${subscription.id} + ' — ' + ${subscription.planName}">Abonnement</p>
+                <p th:if="${subscription == null}">Historique des paiements.</p>
+            </div>
+            <div class="topbar-actions">
+                <a class="btn ghost" th:href="@{/subscriptions/my}">Retour</a>
+            </div>
+        </header>
+
+        <div th:replace="~{fragments/layout :: messages}"></div>
+
+        <div class="view">
+            <section class="card">
+                <div class="card-head">
+                    <h2>Historique des paiements</h2>
+                    <span class="hint" th:text="${#lists.size(payments)} + ' paiement(s)'">0 paiement(s)</span>
+                </div>
+                <div class="table-wrap" th:if="${!#lists.isEmpty(payments)}">
+                    <table>
+                        <thead>
+                        <tr><th>ID</th><th>Montant</th><th>Méthode</th><th>Statut</th><th>Date</th><th>Référence</th></tr>
+                        </thead>
+                        <tbody>
+                        <tr th:each="payment : ${payments}">
+                            <td th:text="${payment.id}">1</td>
+                            <td><strong th:text="${#numbers.formatDecimal(payment.amount, 1, 2)} + ' MAD'">0 MAD</strong></td>
+                            <td th:text="${payment.method}">Méthode</td>
+                            <td th:insert="~{fragments/layout :: badge(${payment.status})}"></td>
+                            <td th:text="${#temporals.format(payment.paymentDate, 'dd/MM/yyyy HH:mm')}">Date</td>
+                            <td th:text="${payment.reference} ?: '—'">—</td>
+                        </tr>
+                        </tbody>
+                    </table>
+                </div>
+                <div th:if="${#lists.isEmpty(payments)}" class="empty">Aucun paiement enregistré</div>
+            </section>
+
+            <section class="card" th:if="${subscription != null}">
+                <div class="card-head"><h2>Renouveler l'abonnement</h2></div>
+                <form th:action="@{/payments/pay/{id}(id=${subscription.id})}" method="post" class="form inline">
+                    <label>Moyen de paiement
+                        <select name="method">
+                            <option value="CASH">Espèces</option>
+                            <option value="CARD">Carte</option>
+                            <option value="BANK_TRANSFER">Virement</option>
+                        </select>
+                    </label>
+                    <button class="btn primary">Payer</button>
+                </form>
+            </section>
+        </div>
+    </main>
 </div>
 </body>
 </html>

@@ -18,6 +18,11 @@ public class AuthController {
         this.userService = userService;
     }
 
+    @GetMapping("/")
+    public String home() {
+        return "redirect:/dashboard";
+    }
+
     @GetMapping("/login")
     public String loginPage() {
         return "auth/login";
@@ -41,10 +46,5 @@ public class AuthController {
                 form.getPassword(),
                 form.getPhone()));
         return "redirect:/login?registered";
-    }
-
-    @GetMapping("/dashboard")
-    public String dashboard() {
-        return "dashboard";
     }
 }

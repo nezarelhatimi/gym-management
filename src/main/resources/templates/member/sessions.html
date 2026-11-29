@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head th:replace="~{fragments/layout :: head('Planning — GymFlow')}"></head>
+<body>
+<div class="app">
+    <aside th:replace="~{fragments/layout :: sidebar('sessions')}"></aside>
+
+    <main class="content">
+        <header class="topbar">
+            <div>
+                <h1>Planning des séances</h1>
+                <p>Réservez les séances à venir couvertes par votre abonnement.</p>
+            </div>
+            <div class="topbar-actions">
+                <a class="btn ghost" th:href="@{/member/sessions}">Actualiser</a>
+            </div>
+        </header>
+
+        <div th:replace="~{fragments/layout :: messages}"></div>
+
+        <div class="view">
+            <section class="card">
+                <div class="card-head">
+                    <h2>Séances disponibles</h2>
+                    <span class="hint" th:text="${#lists.size(sessions)} + ' séance(s)'">0 séance(s)</span>
+                </div>
+                <div class="table-wrap" th:if="${!#lists.isEmpty(sessions)}">
+                    <table>
+                        <thead>
+                        <tr><th>ID</th><th>Sport</th><th>Salle</th><th>Coach</th><th>Début</th><th>Fin</th><th>Places</th><th></th></tr>
+                        </thead>
+                        <tbody>
+                        <tr th:each="seance : ${sessions}">
+                            <td th:text="${seance.id}">1</td>
+                            <td>
+                                <strong th:text="${seance.sportName}">Sport</strong>
+                                <div class="muted" th:text="${seance.title}">Titre</div>
+                            </td>
+                            <td th:text="${seance.roomName}">Salle</td>
+                            <td th:text="${seance.coachName} ?: '—'">Coach</td>
+                            <td th:text="${#temporals.format(seance.startTime, 'dd/MM/yyyy HH:mm')}">Début</td>
+                            <td th:text="${#temporals.format(seance.endTime, 'dd/MM/yyyy HH:mm')}">Fin</td>
+                            <td th:text="${seance.availablePlaces} + '/' + ${seance.capacity}">0/0</td>
+                            <td>
+                                <form th:action="@{/member/sessions/{id}/book(id=${seance.id})}" method="post">
+                                    <button class="btn small primary">Réserver</button>
+                                </form>
+                            </td>
+                        </tr>
+                        </tbody>
+                    </table>
+                </div>
+                <div th:if="${#lists.isEmpty(sessions)}" class="empty">Aucune séance disponible pour le moment</div>
+            </section>
+
+            <section class="card">
+                <div class="card-head">
+                    <h2>Mes abonnements</h2>
+                    <a class="btn ghost small" th:href="@{/subscriptions/plans}">Souscrire</a>
+                </div>
+                <div class="table-wrap" th:if="${!#lists.isEmpty(mySubscriptions)}">
+                    <table>
+                        <thead>
+                        <tr><th>Formule</th><th>Début</th><th>Fin</th><th>Statut</th></tr>
+                        </thead>
+                        <tbody>
+                        <tr th:each="sub : ${mySubscriptions}">
+                            <td th:text="${sub.planName}">Formule</td>
+                            <td th:text="${#temporals.format(sub.startDate, 'dd/MM/yyyy')}">Début</td>
+                            <td th:text="${#temporals.format(sub.endDate, 'dd/MM/yyyy')}">Fin</td>
+                            <td th:insert="~{fragments/layout :: badge(${sub.status})}"></td>
+                        </tr>
+                        </tbody>
+                    </table>
+                </div>
+                <div th:if="${#lists.isEmpty(mySubscriptions)}" class="empty">
+                    Aucun abonnement. Souscrivez une formule pour réserver des séances.
+                </div>
+            </section>
+        </div>
+    </main>
+</div>
+</body>
+</html>

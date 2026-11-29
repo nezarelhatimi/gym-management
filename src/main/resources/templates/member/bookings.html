@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head th:replace="~{fragments/layout :: head('Mes réservations — GymFlow')}"></head>
+<body>
+<div class="app">
+    <aside th:replace="~{fragments/layout :: sidebar('bookings')}"></aside>
+
+    <main class="content">
+        <header class="topbar">
+            <div>
+                <h1>Mes réservations</h1>
+                <p>Historique de vos réservations de séances.</p>
+            </div>
+            <div class="topbar-actions">
+                <a class="btn ghost" th:href="@{/member/sessions}">Réserver une séance</a>
+            </div>
+        </header>
+
+        <div th:replace="~{fragments/layout :: messages}"></div>
+
+        <div class="view">
+            <section class="card">
+                <div class="card-head">
+                    <h2>Réservations</h2>
+                    <span class="hint" th:text="${#lists.size(bookings)} + ' réservation(s)'">0 réservation(s)</span>
+                </div>
+                <div class="table-wrap" th:if="${!#lists.isEmpty(bookings)}">
+                    <table>
+                        <thead>
+                        <tr><th>ID</th><th>Sport</th><th>Début</th><th>Statut</th><th>Créée le</th><th></th></tr>
+                        </thead>
+                        <tbody>
+                        <tr th:each="booking : ${bookings}">
+                            <td th:text="${booking.id}">1</td>
+                            <td th:text="${booking.sportName}">Sport</td>
+                            <td th:text="${#temporals.format(booking.startTime, 'dd/MM/yyyy HH:mm')}">Début</td>
+                            <td th:insert="~{fragments/layout :: badge(${booking.status})}"></td>
+                            <td th:text="${#temporals.format(booking.createdAt, 'dd/MM/yyyy HH:mm')}">Créée</td>
+                            <td>
+                                <form th:if="${booking.status.name() == 'CONFIRMED'}" th:action="@{/member/bookings/{id}/cancel(id=${booking.id})}" method="post">
+                                    <button class="btn small danger">Annuler</button>
+                                </form>
+                            </td>
+                        </tr>
+                        </tbody>
+                    </table>
+                </div>
+                <div th:if="${#lists.isEmpty(bookings)}" class="empty">Aucune réservation</div>
+            </section>
+        </div>
+    </main>
+</div>
+</body>
+</html>

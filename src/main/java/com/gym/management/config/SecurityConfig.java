@@ -42,12 +42,16 @@ public class SecurityConfig {
                 .csrf(csrf -> csrf.ignoringRequestMatchers("/api/**", "/h2-console/**"))
                 .headers(headers -> headers.frameOptions(frame -> frame.sameOrigin()))
                 .authorizeHttpRequests(auth -> auth
-                        .requestMatchers("/", "/index.html", "/app.js", "/styles.css",
-                                "/favicon.ico", "/error", "/css/**", "/js/**",
-                                "/login", "/register", "/h2-console/**").permitAll()
+                        .requestMatchers("/", "/styles.css", "/favicon.ico", "/error",
+                                "/css/**", "/js/**", "/login", "/register",
+                                "/h2-console/**").permitAll()
+                        .requestMatchers("/swagger-ui.html", "/swagger-ui/**",
+                                "/v3/api-docs", "/v3/api-docs/**", "/v3/api-docs.yaml").permitAll()
                         .requestMatchers("/api/**").permitAll()
-                        .requestMatchers("/manager/**").hasRole("MANAGER")
-                        .requestMatchers("/receptionist/**").hasRole("RECEPTIONIST")
+                        .requestMatchers("/manager", "/manager/**").hasRole("MANAGER")
+                        .requestMatchers("/receptionist", "/receptionist/**").hasAnyRole("MANAGER", "RECEPTIONIST")
+                        .requestMatchers("/reports", "/reports/**").hasRole("MANAGER")
+                        .requestMatchers("/staff", "/staff/**").hasAnyRole("MANAGER", "RECEPTIONIST")
                         .anyRequest().authenticated()
                 )
                 .formLogin(form -> form

@@ -1,0 +1,202 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head th:replace="~{fragments/layout :: head('Réception — GymFlow')}"></head>
+<body>
+<div class="app">
+    <aside th:replace="~{fragments/layout :: sidebar('receptionist')}"></aside>
+
+    <main class="content">
+        <header class="topbar">
+            <div>
+                <h1>Réception</h1>
+                <p>Accueil des membres, abonnements et réservations.</p>
+            </div>
+            <div class="topbar-actions">
+                <a class="btn ghost" th:href="@{/receptionist}">Actualiser</a>
+            </div>
+        </header>
+
+        <div th:replace="~{fragments/layout :: messages}"></div>
+
+        <div class="view">
+            <section class="card">
+                <div class="card-head">
+                    <h2>Membres</h2>
+                    <span class="hint">Accueil et présence</span>
+                </div>
+                <div class="table-wrap" th:if="${!#lists.isEmpty(members)}">
+                    <table>
+                        <thead>
+                        <tr><th>ID</th><th>Membre</th><th>Rôles</th><th>Actions</th></tr>
+                        </thead>
+                        <tbody>
+                        <tr th:each="member : ${members}">
+                            <td th:text="${member.id}">1</td>
+                            <td>
+                                <strong th:text="${member.firstName + ' ' + member.lastName}">Nom</strong>
+                                <div class="muted" th:text="${member.email}">email</div>
+                            </td>
+                            <td>
+                                <span th:each="role : ${member.roles}" class="badge gray" th:text="${role}">ROLE</span>
+                            </td>
+                            <td class="actions">
+                                <form th:action="@{/receptionist/members/{id}/check-in(id=${member.id})}" method="post">
+                                    <button class="btn small primary">Check-in</button>
+                                </form>
+                                <form th:action="@{/receptionist/members/{id}/check-out(id=${member.id})}" method="post">
+                                    <button class="btn small ghost">Check-out</button>
+                                </form>
+                                <a class="btn small ghost" th:href="@{/receptionist(memberId=${member.id})}">Détails</a>
+                            </td>
+                        </tr>
+                        </tbody>
+                    </table>
+                </div>
+                <div th:if="${#lists.isEmpty(members)}" class="empty">Aucun membre</div>
+            </section>
+
+            <div class="grid two">
+                <section class="card">
+                    <div class="card-head"><h2>Enregistrer un visiteur</h2></div>
+                    <form th:action="@{/receptionist/visitors}" method="post" class="form grid-form">
+                        <label>Prénom<input name="firstName" required></label>
+                        <label>Nom<input name="lastName" required></label>
+                        <label>Email<input name="email" type="email" required></label>
+                        <label>Mot de passe<input name="password" type="password" minlength="4" required></label>
+                        <label>Téléphone<input name="phone"></label>
+                        <button class="btn primary">Enregistrer</button>
+                    </form>
+                </section>
+
+                <section class="card">
+                    <div class="card-head"><h2>Créer un abonnement</h2></div>
+                    <form th:action="@{/receptionist/subscriptions}" method="post" class="form grid-form">
+                        <label>Membre
+                            <select name="userId" required>
+                                <option th:each="member : ${members}" th:value="${member.id}" th:text="${member.firstName + ' ' + member.lastName + ' (' + member.email + ')'}">Membre</option>
+                            </select>
+                        </label>
+                        <label>Formule
+                            <select name="planId" required>
+                                <option th:each="plan : ${plans}" th:value="${plan.id}" th:text="${plan.name + ' — ' + #numbers.formatDecimal(plan.price, 1, 2) + ' MAD (' + plan.durationMonths + ' mois)'}">Formule</option>
+                            </select>
+                        </label>
+                        <label>Paiement
+                            <select name="method">
+                                <option th:each="method : ${paymentMethods}" th:value="${method}" th:text="${method}">Moyen</option>
+                            </select>
+                        </label>
+                        <label>Référence<input name="reference"></label>
+                        <button class="btn primary">Créer l'abonnement</button>
+                    </form>
+                </section>
+            </div>
+
+            <div class="grid two">
+                <section class="card">
+                    <div class="card-head"><h2>Réserver pour un membre</h2></div>
+                    <form th:action="@{/receptionist/bookings}" method="post" class="form grid-form">
+                        <label>Membre
+                            <select name="userId" required>
+                                <option th:each="member : ${members}" th:value="${member.id}" th:text="${member.firstName + ' ' + member.lastName + ' (' + member.email + ')'}">Membre</option>
+                            </select>
+                        </label>
+                        <label>Séance
+                            <select name="sessionId" required>
+                                <option th:each="seance : ${sessions}" th:value="${seance.id}" th:text="${seance.sportName + ' — ' + #temporals.format(seance.startTime, 'dd/MM/yyyy HH:mm') + ' — ' + seance.availablePlaces + ' place(s)'}">Séance</option>
+                            </select>
+                        </label>
+                        <button class="btn primary">Réserver</button>
+                    </form>
+                </section>
+
+                <section class="card">
+                    <div class="card-head"><h2>Présences en cours</h2></div>
+                    <div class="table-wrap" th:if="${!#lists.isEmpty(openCheckIns)}">
+                        <table>
+                            <thead>
+                            <tr><th>ID</th><th>Membre</th><th>Entrée</th><th>Durée</th><th></th></tr>
+                            </thead>
+                            <tbody>
+                            <tr th:each="entry : ${openCheckIns}">
+                                <td th:text="${entry.id}">1</td>
+                                <td><strong th:text="${entry.userName}">Membre</strong></td>
+                                <td th:text="${#temporals.format(entry.checkInTime, 'dd/MM/yyyy HH:mm')}">Entrée</td>
+                                <td th:text="${entry.durationMinutes} + ' min'">0 min</td>
+                                <td>
+                                    <form th:action="@{/receptionist/members/{id}/check-out(id=${entry.userId})}" method="post">
+                                        <button class="btn small danger">Check-out</button>
+                                    </form>
+                                </td>
+                            </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                    <div th:if="${#lists.isEmpty(openCheckIns)}" class="empty">Aucune présence en cours</div>
+                </section>
+            </div>
+
+            <section class="card" th:if="${selectedMemberId != null}">
+                <div class="card-head">
+                    <h2>Détails membre #<span th:text="${selectedMemberId}">0</span></h2>
+                    <a class="btn ghost small" th:href="@{/receptionist}">Fermer</a>
+                </div>
+
+                <h3>Abonnements</h3>
+                <div class="table-wrap" th:if="${!#lists.isEmpty(memberSubscriptions)}">
+                    <table>
+                        <thead>
+                        <tr><th>ID</th><th>Formule</th><th>Début</th><th>Fin</th><th>Statut</th><th>Payé</th><th></th></tr>
+                        </thead>
+                        <tbody>
+                        <tr th:each="sub : ${memberSubscriptions}">
+                            <td th:text="${sub.id}">1</td>
+                            <td th:text="${sub.planName}">Formule</td>
+                            <td th:text="${#temporals.format(sub.startDate, 'dd/MM/yyyy')}">Début</td>
+                            <td th:text="${#temporals.format(sub.endDate, 'dd/MM/yyyy')}">Fin</td>
+                            <td th:insert="~{fragments/layout :: badge(${sub.status})}"></td>
+                            <td th:text="${#numbers.formatDecimal(sub.totalPaid, 1, 2)} + ' MAD'">0 MAD</td>
+                            <td class="actions">
+                                <form th:if="${sub.status.name() != 'CANCELLED'}" th:action="@{/receptionist/subscriptions/{id}/cancel(id=${sub.id})}" method="post">
+                                    <button class="btn small danger">Annuler</button>
+                                </form>
+                                <form th:action="@{/receptionist/subscriptions/{id}/renew(id=${sub.id})}" method="post">
+                                    <button class="btn small ghost">Renouveler</button>
+                                </form>
+                            </td>
+                        </tr>
+                        </tbody>
+                    </table>
+                </div>
+                <div th:if="${#lists.isEmpty(memberSubscriptions)}" class="empty">Aucun abonnement pour ce membre</div>
+
+                <h3 style="margin-top:20px;">Réservations</h3>
+                <div class="table-wrap" th:if="${!#lists.isEmpty(memberBookings)}">
+                    <table>
+                        <thead>
+                        <tr><th>ID</th><th>Sport</th><th>Début</th><th>Statut</th><th>Créée le</th><th></th></tr>
+                        </thead>
+                        <tbody>
+                        <tr th:each="booking : ${memberBookings}">
+                            <td th:text="${booking.id}">1</td>
+                            <td th:text="${booking.sportName}">Sport</td>
+                            <td th:text="${#temporals.format(booking.startTime, 'dd/MM/yyyy HH:mm')}">Début</td>
+                            <td th:insert="~{fragments/layout :: badge(${booking.status})}"></td>
+                            <td th:text="${#temporals.format(booking.createdAt, 'dd/MM/yyyy HH:mm')}">Créée</td>
+                            <td>
+                                <form th:if="${booking.status.name() == 'CONFIRMED'}" th:action="@{/receptionist/bookings/{id}/cancel(id=${booking.id})}" method="post">
+                                    <button class="btn small danger">Annuler</button>
+                                </form>
+                            </td>
+                        </tr>
+                        </tbody>
+                    </table>
+                </div>
+                <div th:if="${#lists.isEmpty(memberBookings)}" class="empty">Aucune réservation pour ce membre</div>
+            </section>
+        </div>
+    </main>
+</div>
+</body>
+</html>

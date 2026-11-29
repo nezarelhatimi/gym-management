@@ -6,6 +6,7 @@ import com.gym.management.dto.SessionDtos;
 import com.gym.management.model.enums.HistoryAction;
 import com.gym.management.model.enums.Role;
 import com.gym.management.service.*;
+import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
 import org.springframework.format.annotation.DateTimeFormat;
 import org.springframework.http.HttpStatus;
@@ -17,6 +18,7 @@ import java.util.Set;
 
 @RestController
 @RequestMapping("/api/manager")
+@Tag(name = "Administration", description = "Sports, salles, formules, utilisateurs, coachs, séances et journal d'audit")
 public class ManagerController {
 
     private final SportService sportService;

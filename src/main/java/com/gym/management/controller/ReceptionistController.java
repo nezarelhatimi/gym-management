@@ -6,6 +6,7 @@ import com.gym.management.dto.SessionDtos;
 import com.gym.management.model.enums.PaymentMethodType;
 import com.gym.management.model.enums.Role;
 import com.gym.management.service.*;
+import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
 import org.springframework.format.annotation.DateTimeFormat;
 import org.springframework.http.HttpStatus;
@@ -16,6 +17,7 @@ import java.util.List;
 
 @RestController
 @RequestMapping("/api/reception")
+@Tag(name = "Réception", description = "Membres, visiteurs, abonnements, réservations et check-in/check-out")
 public class ReceptionistController {
 
     private final UserService userService;

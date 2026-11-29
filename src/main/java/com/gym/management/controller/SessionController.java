@@ -5,6 +5,7 @@ import com.gym.management.dto.SessionDtos;
 import com.gym.management.model.enums.SessionStatus;
 import com.gym.management.service.SessionService;
 
+import io.swagger.v3.oas.annotations.tags.Tag;
 import org.springframework.format.annotation.DateTimeFormat;
 import org.springframework.web.bind.annotation.*;
 
@@ -13,6 +14,7 @@ import java.util.List;
 
 @RestController
 @RequestMapping("/api/member/sessions")
+@Tag(name = "Séances membre", description = "Consultation du planning des séances")
 public class SessionController {
 
     private final SessionService sessionService;
