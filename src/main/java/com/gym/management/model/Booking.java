@@ -1,3 +1,4 @@
+
 package com.gym.management.model;
 
 import com.gym.management.model.enums.BookingStatus;
@@ -41,8 +42,17 @@ public class Booking {
         this.subscription = subscription;
     }
 
+    // Business methods
+
     public void confirm() {
         this.status = BookingStatus.CONFIRMED;
+    }
+
+    public void cancel() {
+        if (this.status == BookingStatus.CANCELLED) {
+            throw new IllegalStateException("Booking is already cancelled");
+        }
+        this.status = BookingStatus.CANCELLED;
     }
 
     public boolean isConfirmed() {
@@ -56,51 +66,23 @@ public class Booking {
                 && subscription.covers(session.getSport());
     }
 
-    public Long getId() {
-        return id;
-    }
+    // Getters and setters
 
-    public void setId(Long id) {
-        this.id = id;
-    }
+    public Long getId() { return id; }
+    public void setId(Long id) { this.id = id; }
 
-    public Session getSession() {
-        return session;
-    }
+    public Session getSession() { return session; }
+    public void setSession(Session session) { this.session = session; }
 
-    public void setSession(Session session) {
-        this.session = session;
-    }
+    public User getUser() { return user; }
+    public void setUser(User user) { this.user = user; }
 
-    public User getUser() {
-        return user;
-    }
+    public Subscription getSubscription() { return subscription; }
+    public void setSubscription(Subscription subscription) { this.subscription = subscription; }
 
-    public void setUser(User user) {
-        this.user = user;
-    }
+    public LocalDateTime getCreatedAt() { return createdAt; }
+    public void setCreatedAt(LocalDateTime createdAt) { this.createdAt = createdAt; }
 
-    public Subscription getSubscription() {
-        return subscription;
-    }
-
-    public void setSubscription(Subscription subscription) {
-        this.subscription = subscription;
-    }
-
-    public LocalDateTime getCreatedAt() {
-        return createdAt;
-    }
-
-    public void setCreatedAt(LocalDateTime createdAt) {
-        this.createdAt = createdAt;
-    }
-
-    public BookingStatus getStatus() {
-        return status;
-    }
-
-    public void setStatus(BookingStatus status) {
-        this.status = status;
-    }
+    public BookingStatus getStatus() { return status; }
+    public void setStatus(BookingStatus status) { this.status = status; }
 }
