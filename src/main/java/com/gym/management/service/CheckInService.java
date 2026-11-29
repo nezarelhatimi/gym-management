@@ -81,9 +81,18 @@ public class CheckInService {
     }
 
     @Transactional(readOnly = true)
-    public List<ReceptionDtos.CheckInResponse> listBetween(LocalDateTime from, LocalDateTime to) {
-        return checkInRepository.findByCheckInTimeBetweenOrderByCheckInTimeDesc(from, to)
-                .stream().map(this::toResponse).toList();
+    public List<ReceptionDtos.CheckInResponse> listBetween(
+            LocalDateTime from, LocalDateTime to) {
+
+        if (from == null || to == null || from.isAfter(to)) {
+            throw new BusinessException("Invalid date range");
+        }
+
+        return checkInRepository
+                .findByCheckInTimeBetweenOrderByCheckInTimeDesc(from, to)
+                .stream()
+                .map(this::toResponse)
+                .toList();
     }
 
     @Transactional(readOnly = true)

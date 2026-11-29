@@ -1,3 +1,4 @@
+
 package com.gym.management.model;
 
 import com.fasterxml.jackson.annotation.JsonIgnore;
@@ -16,6 +17,11 @@ public class Session {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
+
+    @Version
+    private Long version;
+
+    private String title;
 
     @ManyToOne(fetch = FetchType.LAZY, optional = false)
     @JoinColumn(name = "sport_id", nullable = false)
@@ -50,7 +56,8 @@ public class Session {
     }
 
     public Session(Sport sport, Room room, CoachProfile coach,
-                   LocalDateTime startTime, LocalDateTime endTime, int capacity) {
+                   LocalDateTime startTime, LocalDateTime endTime,
+                   int capacity) {
         this.sport = sport;
         this.room = room;
         this.coach = coach;
@@ -59,11 +66,18 @@ public class Session {
         this.capacity = capacity;
     }
 
-    public int getAvailablePlaces() {
-        long confirmed = bookings.stream()
+    public int getConfirmedCount() {
+        if (bookings == null) {
+            return 0;
+        }
+
+        return (int) bookings.stream()
                 .filter(b -> b.getStatus() == BookingStatus.CONFIRMED)
                 .count();
-        return (int) Math.max(0, capacity - confirmed);
+    }
+
+    public int getAvailablePlaces() {
+        return Math.max(0, capacity - getConfirmedCount());
     }
 
     public boolean isFull() {
@@ -72,8 +86,19 @@ public class Session {
 
     public boolean isBookable() {
         return status == SessionStatus.SCHEDULED
+                && startTime != null
                 && startTime.isAfter(LocalDateTime.now())
                 && !isFull();
+    }
+
+    public boolean overlapsWith(Session other) {
+        if (other == null || startTime == null || endTime == null
+                || other.startTime == null || other.endTime == null) {
+            return false;
+        }
+
+        return startTime.isBefore(other.endTime)
+                && other.startTime.isBefore(endTime);
     }
 
     public void cancel() {
@@ -84,12 +109,30 @@ public class Session {
         this.status = SessionStatus.COMPLETED;
     }
 
+    // Getters and setters
+
     public Long getId() {
         return id;
     }
 
     public void setId(Long id) {
         this.id = id;
+    }
+
+    public Long getVersion() {
+        return version;
+    }
+
+    public void setVersion(Long version) {
+        this.version = version;
+    }
+
+    public String getTitle() {
+        return title;
+    }
+
+    public void setTitle(String title) {
+        this.title = title;
     }
 
     public Sport getSport() {
@@ -146,6 +189,16 @@ public class Session {
 
     public void setCapacity(int capacity) {
         this.capacity = capacity;
+    }
+
+    // Compatibility with the class diagram naming
+
+    public int getMaxParticipants() {
+        return capacity;
+    }
+
+    public void setMaxParticipants(int maxParticipants) {
+        this.capacity = maxParticipants;
     }
 
     public List<Booking> getBookings() {
