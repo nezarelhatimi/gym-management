@@ -12,76 +12,63 @@
 <aside class="sidebar" th:fragment="sidebar(active)">
     <div class="brand">
         <div class="logo">GF</div>
-        <div>
-            <strong>GymFlow</strong>
-            <small>Gestion de salle</small>
-        </div>
+        <strong>GymFlow</strong>
     </div>
 
-    <nav>
-        <a class="nav-item" th:classappend="${active == 'dashboard'} ? ' active'" th:href="@{/dashboard}">
+    <nav aria-label="Navigation principale">
+        <a class="nav-item"
+           th:attr="aria-current=${active == 'dashboard' ? 'page' : null}" th:href="@{/dashboard}">
             <span>Tableau de bord</span>
-            <small>Vue d'ensemble</small>
         </a>
 
         <a class="nav-item" sec:authorize="hasRole('MANAGER')"
-           th:classappend="${active == 'manager'} ? ' active'" th:href="@{/manager}">
+           th:attr="aria-current=${active == 'manager' ? 'page' : null}" th:href="@{/manager}">
             <span>Administration</span>
-            <small>Sports, salles, formules, utilisateurs</small>
         </a>
 
         <a class="nav-item" sec:authorize="hasAnyRole('MANAGER','RECEPTIONIST')"
-           th:classappend="${active == 'receptionist'} ? ' active'" th:href="@{/receptionist}">
+           th:attr="aria-current=${active == 'receptionist' ? 'page' : null}" th:href="@{/receptionist}">
             <span>Réception</span>
-            <small>Check-in, abonnements, réservations</small>
         </a>
 
         <a class="nav-item" sec:authorize="hasRole('MANAGER')"
-           th:classappend="${active == 'reports'} ? ' active'" th:href="@{/reports}">
+           th:attr="aria-current=${active == 'reports' ? 'page' : null}" th:href="@{/reports}">
             <span>Rapports</span>
-            <small>Paiements, abonnements, heures</small>
         </a>
 
         <a class="nav-item" sec:authorize="hasAnyRole('MANAGER','RECEPTIONIST')"
-           th:classappend="${active == 'staff'} ? ' active'" th:href="@{/staff}">
+           th:attr="aria-current=${active == 'staff' ? 'page' : null}" th:href="@{/staff}">
             <span>Personnel</span>
-            <small>Pointage des coachs</small>
         </a>
 
         <a class="nav-item"
-           th:classappend="${active == 'sessions'} ? ' active'" th:href="@{/member/sessions}">
+           th:attr="aria-current=${active == 'sessions' ? 'page' : null}" th:href="@{/member/sessions}">
             <span>Planning</span>
-            <small>Séances et réservations</small>
         </a>
 
         <a class="nav-item"
-           th:classappend="${active == 'bookings'} ? ' active'" th:href="@{/member/bookings}">
+           th:attr="aria-current=${active == 'bookings' ? 'page' : null}" th:href="@{/member/bookings}">
             <span>Mes réservations</span>
-            <small>Historique personnel</small>
         </a>
 
         <a class="nav-item"
-           th:classappend="${active == 'checkins'} ? ' active'" th:href="@{/member/checkins}">
+           th:attr="aria-current=${active == 'checkins' ? 'page' : null}" th:href="@{/member/checkins}">
             <span>Mes présences</span>
-            <small>Entrées et sorties</small>
         </a>
 
         <a class="nav-item"
-           th:classappend="${active == 'plans'} ? ' active'" th:href="@{/subscriptions/plans}">
+           th:attr="aria-current=${active == 'plans' ? 'page' : null}" th:href="@{/subscriptions/plans}">
             <span>Formules</span>
-            <small>Souscrire un abonnement</small>
         </a>
 
         <a class="nav-item"
-           th:classappend="${active == 'my-subscriptions'} ? ' active'" th:href="@{/subscriptions/my}">
+           th:attr="aria-current=${active == 'my-subscriptions' ? 'page' : null}" th:href="@{/subscriptions/my}">
             <span>Mes abonnements</span>
-            <small>Suivi et paiements</small>
         </a>
     </nav>
 
     <div class="sidebar-footer">
         <div class="sidebar-user">
-            <span class="dot"></span>
             <span sec:authentication="name">Utilisateur</span>
         </div>
         <form th:action="@{/logout}" method="post">
@@ -97,10 +84,6 @@
 
 <th:block th:fragment="badge(value)" th:with="v=${#strings.toString(value)}">
     <span class="badge"
-          th:classappend="${v == 'ACTIVE' or v == 'PAID' or v == 'CONFIRMED' or v == 'PRESENT' or v == 'COMPLETED'} ? ' green'
-                          : (${v == 'PENDING' or v == 'LATE'} ? ' amber'
-                          : (${v == 'SCHEDULED' or v == 'MEMBER' or v == 'COACH'} ? ' blue'
-                          : (${v == 'EXPIRED' or v == 'CANCELLED' or v == 'FAILED' or v == 'ABSENT'} ? ' red' : ' gray')))"
           th:text="${v}">STATUS</span>
 </th:block>
 
